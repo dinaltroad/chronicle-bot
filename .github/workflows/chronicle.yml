@@ -1,0 +1,36 @@
+name: Chronicle daily post
+
+on:
+  schedule:
+    - cron: "30 12 * * *"   # каждый день в 12:30 UTC = 15:30 по Москве
+  workflow_dispatch:        # ручной запуск из вкладки Actions
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install deps
+        run: pip install requests
+
+      - name: Run chronicle bot
+        env:
+          CHRONICLE_BOT_TOKEN: ${{ secrets.CHRONICLE_BOT_TOKEN }}
+          ANYMODEL_API_KEY: ${{ secrets.ANYMODEL_API_KEY }}
+          ADMIN_CHAT_ID: ${{ secrets.ADMIN_CHAT_ID }}
+        run: python chronicle-bot.py
+
+      - name: Commit events log
+        run: |
+          git config user.name "chronicle-bot"
+          git config user.email "chronicle-bot@users.noreply.github.com"
+          git add posted_events.txt
+          git diff --cached --quiet || git commit -m "events log update"
+          git push
