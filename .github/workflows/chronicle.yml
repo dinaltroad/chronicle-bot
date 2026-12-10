@@ -5,6 +5,9 @@ on:
     - cron: "30 12 * * *"   # каждый день в 12:30 UTC = 15:30 по Москве
   workflow_dispatch:        # ручной запуск из вкладки Actions
 
+permissions:
+  contents: write
+  
 jobs:
   post:
     runs-on: ubuntu-latest
